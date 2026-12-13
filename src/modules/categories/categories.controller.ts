@@ -19,7 +19,8 @@ import { Public } from '../../shared/decorators/public.decorator.js';
 import { Roles } from '../../shared/decorators/roles.decorator.js';
 import { PaginationQueryDto } from '../../shared/dto/pagination-query.dto.js';
 import { ParseObjectIdPipe } from '../../shared/pipes/parse-object-id.pipe.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { RolesGuard } from '../../shared/guards/roles.guard.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { CategoriesService } from './categories.service.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { UpdateCategoryDto } from './dto/update-category.dto.js';
@@ -30,7 +31,7 @@ export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
 
   @Post()
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: 'Create a category (Admin only)' })
@@ -54,7 +55,7 @@ export class CategoriesController {
   }
 
   @Patch(':id')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: 'Update category (Admin only)' })
@@ -66,7 +67,7 @@ export class CategoriesController {
   }
 
   @Delete(':id')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: 'Delete category (Admin only)' })

@@ -18,7 +18,8 @@ import {
 import { Public } from '../../shared/decorators/public.decorator.js';
 import { Roles } from '../../shared/decorators/roles.decorator.js';
 import { ParseObjectIdPipe } from '../../shared/pipes/parse-object-id.pipe.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { RolesGuard } from '../../shared/guards/roles.guard.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { AddOfferDto } from './dto/add-offer.dto.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { QueryProductsDto } from './dto/query-products.dto.js';
@@ -31,7 +32,7 @@ export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
   @Post()
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: 'Create a product with embedded store offers (Admin only)' })
@@ -62,7 +63,7 @@ export class ProductsController {
   }
 
   @Patch(':id')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: 'Update a product (Admin only)' })
@@ -74,7 +75,7 @@ export class ProductsController {
   }
 
   @Post(':id/offers')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: 'Add or update a store offer on a product (Admin only)' })
@@ -86,7 +87,7 @@ export class ProductsController {
   }
 
   @Delete(':id')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: 'Delete a product (Admin only)' })

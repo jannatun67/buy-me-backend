@@ -19,7 +19,8 @@ import { Public } from '../../shared/decorators/public.decorator.js';
 import { Roles } from '../../shared/decorators/roles.decorator.js';
 import { PaginationQueryDto } from '../../shared/dto/pagination-query.dto.js';
 import { ParseObjectIdPipe } from '../../shared/pipes/parse-object-id.pipe.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { RolesGuard } from '../../shared/guards/roles.guard.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { CreateStoreDto } from './dto/create-store.dto.js';
 import { UpdateStoreDto } from './dto/update-store.dto.js';
 import { StoresService } from './stores.service.js';
@@ -30,7 +31,7 @@ export class StoresController {
   constructor(private readonly storesService: StoresService) {}
 
   @Post()
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: 'Create a new Bangladeshi store (Admin only)' })
@@ -54,7 +55,7 @@ export class StoresController {
   }
 
   @Patch(':id')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: 'Update store metadata (Admin only)' })
@@ -66,7 +67,7 @@ export class StoresController {
   }
 
   @Delete(':id')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
   @ApiBearerAuth('access-token')
   @ApiOperation({ summary: 'Delete a store (Admin only)' })

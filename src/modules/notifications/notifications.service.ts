@@ -5,8 +5,10 @@ import {
   createPaginatedResponse,
   type PaginationMetaDto,
 } from '../../shared/dto/paginated-response.dto.js';
+import type { BroadcastNotificationDto } from './dto/broadcast-notification.dto.js';
 import type { CreateNotificationDto } from './dto/create-notification.dto.js';
 import type { QueryNotificationsDto } from './dto/query-notifications.dto.js';
+import { User, type UserDocument } from '../users/schemas/user.schema.js';
 import {
   Notification,
   type NotificationDocument,
@@ -34,6 +36,8 @@ export class NotificationsService {
   constructor(
     @InjectModel(Notification.name)
     private readonly notificationModel: Model<NotificationDocument>,
+    @InjectModel(User.name)
+    private readonly userModel: Model<UserDocument>,
   ) {}
 
   async findAllForUser(
@@ -113,6 +117,50 @@ export class NotificationsService {
       description: saved.description,
       timestamp: (createdAt ?? new Date()).toISOString(),
       isRead: saved.isRead,
+    };
+  }
+
+  async broadcast(
+    dto: BroadcastNotificationDto,
+  ): Promise<{ recipientCount: number; createdCount: number }> {
+    const targetedIds =
+      dto.userIds && dto.userIds.length > 0
+        ? [...new Set(dto.userIds)]
+        : undefined;
+
+    const filter = targetedIds
+      ? { _id: { $in: targetedIds.map((id) => new Types.ObjectId(id)) } }
+      : { isActive: true };
+
+    const recipients = await this.userModel
+      .find(filter)
+      .select('_id')
+      .lean()
+      .exec();
+
+    if (recipients.length === 0) {
+      return { recipientCount: 0, createdCount: 0 };
+    }
+
+    const productId = dto.productId
+      ? new Types.ObjectId(dto.productId)
+      : undefined;
+
+    const docs = recipients.map((recipient) => ({
+      user: recipient._id,
+      product: productId,
+      productSlug: dto.productSlug,
+      type: dto.type,
+      title: dto.title,
+      description: dto.description,
+      isRead: false,
+    }));
+
+    const created = await this.notificationModel.insertMany(docs);
+
+    return {
+      recipientCount: recipients.length,
+      createdCount: created.length,
     };
   }
 

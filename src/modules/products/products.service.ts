@@ -71,6 +71,7 @@ export class ProductsService {
       slug: dto.slug,
       brand: dto.brand,
       modelNumber: dto.modelNumber,
+      specifications: dto.specifications ?? {},
       category: new Types.ObjectId(dto.category),
       image: dto.image,
       isNewRelease: dto.isNewRelease ?? false,
@@ -208,6 +209,8 @@ export class ProductsService {
     if (dto.slug !== undefined) existing.slug = dto.slug;
     if (dto.brand !== undefined) existing.brand = dto.brand;
     if (dto.modelNumber !== undefined) existing.modelNumber = dto.modelNumber;
+    if (dto.specifications !== undefined)
+      existing.specifications = dto.specifications;
     if (dto.image !== undefined) existing.image = dto.image;
     if (dto.isNewRelease !== undefined) existing.isNewRelease = dto.isNewRelease;
 

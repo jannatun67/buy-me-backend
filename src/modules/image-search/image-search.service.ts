@@ -23,6 +23,12 @@ export interface ImageScanResponse {
   matchingProducts: ImageScanMatchItem[];
 }
 
+export interface ImageAnalyzeResponse {
+  detectedProduct: string | null;
+  confidence: number;
+  matchedProducts: ImageScanMatchItem[];
+}
+
 const STOP_WORDS = new Set([
   'img',
   'image',
@@ -46,6 +52,19 @@ export class ImageSearchService {
     @InjectModel(Product.name)
     private readonly productModel: Model<ProductDocument>,
   ) {}
+
+  async analyze(
+    _filename?: string,
+    _hint?: string,
+  ): Promise<ImageAnalyzeResponse> {
+    // TODO: real vision-model integration is pending. Return an empty stub
+    // response shape until the uploaded image can be analyzed by a model.
+    return {
+      detectedProduct: null,
+      confidence: 0,
+      matchedProducts: [],
+    };
+  }
 
   async analyzeImage(
     filename?: string,

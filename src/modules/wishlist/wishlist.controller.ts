@@ -7,10 +7,13 @@ import {
   HttpStatus,
   Param,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../../shared/decorators/current-user.decorator.js';
 import { ParseObjectIdPipe } from '../../shared/pipes/parse-object-id.pipe.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { SyncWishlistDto } from './dto/sync-wishlist.dto.js';
 import { ToggleWishlistDto } from './dto/toggle-wishlist.dto.js';
 import { WishlistService } from './wishlist.service.js';
 
@@ -24,6 +27,19 @@ export class WishlistController {
   @ApiOperation({ summary: 'Get saved wishlist products for current user' })
   async findAll(@CurrentUser('userId') userId: string) {
     return await this.wishlistService.findAllForUser(userId);
+  }
+
+  @Post('sync')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Merge guest wishlist product IDs into current user wishlist',
+  })
+  async sync(
+    @CurrentUser('userId') userId: string,
+    @Body() dto: SyncWishlistDto,
+  ) {
+    return await this.wishlistService.sync(userId, dto.guestProductIds);
   }
 
   @Post('toggle')

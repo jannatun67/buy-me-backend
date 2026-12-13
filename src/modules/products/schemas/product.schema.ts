@@ -60,6 +60,9 @@ export class Product {
   @Prop({ trim: true })
   modelNumber?: string;
 
+  @Prop({ type: Object, default: () => ({}) })
+  specifications!: Record<string, string>;
+
   @Prop({
     type: Types.ObjectId,
     ref: Category.name,

@@ -5,9 +5,18 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
+import {
+  createPaginatedResponse,
+  type PaginatedResponseDto,
+} from '../../shared/dto/paginated-response.dto.js';
+import type { PaginationQueryDto } from '../../shared/dto/pagination-query.dto.js';
 import type { UpdateAlertPreferencesDto } from './dto/update-alert-preferences.dto.js';
 import type { UpdateProfileDto } from './dto/update-profile.dto.js';
-import { User, type UserDocument } from './schemas/user.schema.js';
+import {
+  User,
+  type UserDocument,
+  type UserRole,
+} from './schemas/user.schema.js';
 
 export interface CreateUserInput {
   name: string;
@@ -64,6 +73,35 @@ export class UsersService {
     return user;
   }
 
+  async findAllPaginated(
+    query: PaginationQueryDto,
+  ): Promise<PaginatedResponseDto<UserDocument>> {
+    const { page, limit } = query;
+    const skip = (page - 1) * limit;
+
+    const [items, total] = await Promise.all([
+      this.userModel
+        .find()
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .exec(),
+      this.userModel.countDocuments().exec(),
+    ]);
+
+    return createPaginatedResponse(items, total, page, limit);
+  }
+
+  async updateRole(userId: string, role: UserRole): Promise<UserDocument> {
+    const user = await this.userModel.findById(userId).exec();
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    user.role = role;
+    return await user.save();
+  }
+
   async updateProfile(
     userId: string,
     dto: UpdateProfileDto,
@@ -112,9 +150,7 @@ export class UsersService {
     userId: string,
     refreshTokenHash: string | null,
   ): Promise<void> {
-    await this.userModel
-      .findByIdAndUpdate(userId, { refreshTokenHash })
-      .exec();
+    await this.userModel.findByIdAndUpdate(userId, { refreshTokenHash }).exec();
   }
 
   private computeInitials(name: string): string {

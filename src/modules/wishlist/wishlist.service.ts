@@ -69,8 +69,7 @@ export class WishlistService {
       );
       const bestOffer = sortedOffers[0];
       const storeObj = bestOffer?.store as unknown as
-        | PopulatedStore
-        | undefined;
+        PopulatedStore | undefined;
 
       items.push({
         id,
@@ -126,6 +125,49 @@ export class WishlistService {
       productId,
       savedIds: all.map((entry) => entry.product.toString()),
     };
+  }
+
+  async sync(
+    userId: string,
+    guestProductIds: string[],
+  ): Promise<WishlistResponse> {
+    const uniqueIds = [...new Set(guestProductIds)];
+
+    if (uniqueIds.length > 0) {
+      const existingProducts = await this.productModel
+        .find({ _id: { $in: uniqueIds } })
+        .select('_id')
+        .lean()
+        .exec();
+      const validIds = new Set(
+        existingProducts.map((product) => product._id.toString()),
+      );
+
+      const userObjectId = new Types.ObjectId(userId);
+      const operations = uniqueIds
+        .filter((id) => validIds.has(id))
+        .map((id) => ({
+          updateOne: {
+            filter: {
+              user: userObjectId,
+              product: new Types.ObjectId(id),
+            },
+            update: {
+              $setOnInsert: {
+                user: userObjectId,
+                product: new Types.ObjectId(id),
+              },
+            },
+            upsert: true,
+          },
+        }));
+
+      if (operations.length > 0) {
+        await this.wishlistModel.bulkWrite(operations);
+      }
+    }
+
+    return await this.findAllForUser(userId);
   }
 
   async remove(

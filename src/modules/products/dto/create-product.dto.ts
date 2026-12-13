@@ -7,6 +7,7 @@ import {
   IsMongoId,
   IsNotEmpty,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   Matches,
@@ -54,6 +55,20 @@ export class CreateProductDto {
   @IsString()
   @IsOptional()
   modelNumber?: string;
+
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: { type: 'string' },
+    example: {
+      Display: '6.7 inch OLED',
+      Storage: '256GB',
+      RAM: '12GB',
+      Battery: '4685 mAh',
+    },
+  })
+  @IsObject()
+  @IsOptional()
+  specifications?: Record<string, string>;
 
   @ApiProperty({
     example: '6754a1f0b5c8a2f1d0e8a201',
